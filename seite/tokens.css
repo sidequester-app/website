@@ -1,0 +1,163 @@
+/* Sidequester Tokens
+   Gespiegelt aus Figma (Seite "Foundations"):
+   Collections "Primitives", "Color", "Layout" und die Text Styles.
+   Die Namen entsprechen der Code-Syntax, die in Figma hinterlegt ist.
+   Werte nur hier ändern, nie direkt in app.css. */
+
+@font-face {
+  font-family: "Archivo Black";
+  src: url("fonts/archivo-black-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  /* Primitives: Grundfarben. In Komponenten nie direkt verwenden. */
+  --espresso-900: #241410;
+  --espresso-600: #7c716c;
+  --espresso-400: #a79f9b;
+  --espresso-100: #e9e5e0;
+  --espresso-50: #f4f0eb;
+  --fast-weiss: #fffcf7;
+  --weiss: #ffffff;
+  --rot-500: #f4402c;
+  --rot-600: #d63220;
+  --rot-50: #fee9e3;
+  --aqua-300: #8adce4;
+  --gelb-300: #ffc93c;
+  --overlay-espresso-50: rgb(36 20 16 / 0.5);
+
+  /* Color: Rollen */
+  --color-bg-default: var(--fast-weiss);
+  --color-bg-surface: var(--weiss);
+  --color-bg-subtle: var(--espresso-50);
+  --color-bg-inverse: var(--espresso-900);
+  --color-action-primary: var(--rot-500);
+  --color-action-subtle: var(--rot-50);
+  --color-action-edge: var(--rot-600);   /* neu: Kante unter dem Quest-Button, in Figma noch anlegen */
+  --color-action-chip: rgb(36 20 16 / 0.12);   /* neu: Filter-Chips auf dem Quest-Button, in Figma noch anlegen */
+  --color-xp-bg: var(--aqua-300);
+  --color-overlay-photo: var(--overlay-espresso-50);
+  --color-text-primary: var(--espresso-900);
+  --color-text-secondary: var(--espresso-600);
+  --color-text-muted: var(--espresso-400);
+  --color-text-inverse: var(--fast-weiss);
+  --color-text-accent: var(--rot-600);
+  --color-text-warning: var(--rot-600);
+  --color-text-on-action: var(--espresso-900);
+  --color-text-on-xp: var(--espresso-900);
+  --color-icon-default: var(--espresso-900);
+  --color-icon-secondary: var(--espresso-600);
+  --color-icon-accent: var(--rot-500);
+  --color-border-default: var(--espresso-100);
+  --color-border-strong: var(--espresso-900);
+
+  /* Katze */
+  --color-cat-body: var(--espresso-900);
+  --color-cat-eye: var(--fast-weiss);
+
+  /* Layout */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* Schrift */
+  --font-family-display: "Archivo Black", "Arial Black", sans-serif;
+  --font-family-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Text Styles (Figma-Name → CSS) */
+  --font-display-xl: 400 32px/36px var(--font-family-display);
+  --font-display-lg: 400 24px/28px var(--font-family-display);
+  --font-display-md: 400 20px/24px var(--font-family-display);
+  --font-title-md: 700 17px/22px var(--font-family-sans);
+  --font-title-sm: 700 15px/20px var(--font-family-sans);
+  --font-body-md: 400 16px/24px var(--font-family-sans);
+  --font-body-sm: 400 14px/20px var(--font-family-sans);
+  --font-label-md: 600 15px/20px var(--font-family-sans);
+  --font-label-sm: 600 13px/16px var(--font-family-sans);
+  --font-caption: 500 12px/16px var(--font-family-sans);
+  --font-button-lg: 700 17px/22px var(--font-family-sans);
+}
+
+.t-display-xl { font: var(--font-display-xl); letter-spacing: -0.01em; }
+.t-display-lg { font: var(--font-display-lg); letter-spacing: -0.005em; }
+.t-display-md { font: var(--font-display-md); }
+.t-title-md   { font: var(--font-title-md); }
+.t-title-sm   { font: var(--font-title-sm); }
+.t-body-md    { font: var(--font-body-md); }
+.t-body-sm    { font: var(--font-body-sm); }
+.t-label-md   { font: var(--font-label-md); }
+.t-label-sm   { font: var(--font-label-sm); }
+.t-caption    { font: var(--font-caption); }
+.t-button-lg  { font: var(--font-button-lg); }
+
+.c-secondary { color: var(--color-text-secondary); }
+.c-accent    { color: var(--color-text-accent); }
+
+/* ---------------------------------------------------------------
+   Dunkelmodus (21.11.2026). Gleiche Rollen, andere Werte.
+   Code: _Code/app src/theme/branding.js (dunkelFarben), modus.js.
+   Einstellung in der App: Aussehen → Automatisch / Hell / Dunkel.
+   Bleibt gleich: Rot (Aktion, Kante), Text auf Rot (Espresso),
+   Aqua (XP) mit Espresso-Text, Gelb (Profil), Katzen-Körper Espresso.
+   --------------------------------------------------------------- */
+[data-modus="dunkel"] {
+  --dunkel-950: #17110f;
+  --dunkel-900: #241c19;
+  --dunkel-800: #2e2420;
+  --dunkel-700: #3a2f2a;
+  --creme-50: #fbf5ef;
+  --creme-200: #c9bdb6;
+  --creme-400: #a0938c;
+  --rot-300: #ff7a63;
+  --rot-tint-dunkel: #3d221d;
+
+  --color-bg-default: var(--dunkel-950);
+  --color-bg-surface: var(--dunkel-900);   /* Karten: 1px Rand statt Schatten */
+  --color-bg-subtle: var(--dunkel-800);
+  --color-action-subtle: var(--rot-tint-dunkel);
+  --color-text-primary: var(--creme-50);
+  --color-text-secondary: var(--creme-200);
+  --color-text-muted: var(--creme-400);
+  --color-text-accent: var(--rot-300);     /* rot-600 ist auf dunkel zu schwach */
+  --color-text-warning: var(--rot-300);
+  --color-icon-default: var(--creme-50);
+  --color-icon-secondary: var(--creme-200);
+  --color-border-default: var(--dunkel-700);
+  --color-border-strong: var(--creme-50);
+  --color-cat-outline: var(--creme-50);    /* neu: 1.5px Rand um den Katzen-Körper */
+}
