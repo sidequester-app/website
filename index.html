@@ -135,14 +135,6 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
 .is-done .ticket-num { color: var(--color-text-primary); }
 @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
 
-/* Kernidee: drei Schritte, verbunden wie die Perforation des Tickets */
-.flow { padding: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 680px; margin: clamp(28px, 4vw, 40px) auto 0; }
-.flow::before { content: ""; position: absolute; top: 36px; left: 16.66%; right: 16.66%; border-top: 2px dashed var(--color-text-muted); }
-.flow li { position: relative; list-style: none; display: flex; flex-direction: column; align-items: center; gap: var(--space-12); font: var(--font-title-sm); }
-.flow-ico { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--color-bg-surface); border: 2px solid var(--color-border-strong); }
-.flow-ico .icon { width: 28px; height: 28px; }
-.flow-ico--xp { background: var(--color-xp-bg); color: var(--color-text-on-xp); font: 400 20px/1 var(--font-family-display); }
-
 /* Echte Quests: kompakte Karten, endloser Loop */
 .rail { display: flex; gap: var(--space-16); overflow-x: auto; scroll-snap-type: x mandatory; padding: clamp(32px, 4vw, 48px) 0 var(--space-8); scrollbar-width: none; overscroll-behavior-x: contain; }
 .rail::-webkit-scrollbar { display: none; }
@@ -286,11 +278,6 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
   <section class="bg-subtle">
     <div class="wrap center">
       <h2 class="headline reveal">Echte Quests.<br>Echte Beweise.</h2>
-      <ol class="flow reveal">
-        <li><span class="flow-ico"><svg class="icon"><use href="#i-compass"/></svg></span>Quest holen</li>
-        <li><span class="flow-ico"><svg class="icon"><use href="#i-camera"/></svg></span>Beweis posten</li>
-        <li><span class="flow-ico flow-ico--xp">XP</span>Punkte holen</li>
-      </ol>
     </div>
     <div class="rail" id="rail" aria-label="Quests aus der Closed Beta" tabindex="0"></div>
     <div class="paddles">
