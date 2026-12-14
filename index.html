@@ -127,6 +127,8 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
 
 .status { display: inline-flex; align-items: center; gap: 6px; padding: 6px var(--space-12) 6px 10px; border-radius: var(--radius-full); background: var(--color-bg-subtle); font: var(--font-label-sm); }
 .status .icon { width: 16px; height: 16px; }
+.wl-hinweis { margin: var(--space-8) 0 0; font: var(--font-label-sm); color: var(--color-text-accent); min-height: 1em; }
+.wl-hinweis:empty { display: none; }
 .mode-full, .after { display: none; }
 .is-full .mode-full { display: block; }
 .is-full .mode-open { display: none; }
@@ -261,10 +263,11 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
                 <label class="sr" for="insta">Instagram</label>
                 <input class="field" id="insta" type="text" name="insta" placeholder="@insta (optional)" autocomplete="off">
                 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-                <button class="btn" type="submit">Ich will rein</button>
+                <button class="btn" type="submit" id="wlKnopf">In Warteliste eintragen</button>
+                <p class="wl-hinweis" id="wlHinweis" role="alert"></p>
               </div>
               <div class="after">
-                <span class="status"><svg class="icon"><use href="#i-mail"/></svg>Mail bestätigen</span>
+                <span class="status"><svg class="icon"><use href="#i-mail"/></svg>Wir melden uns per Mail</span>
                 <button class="btn-ghost" type="button" id="share"><svg class="icon"><use href="#i-share"/></svg><span>Ticket teilen</span></button>
               </div>
             </div>
@@ -347,7 +350,7 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
   var SB = { url: 'https://nfjnylvwsudukokfutex.supabase.co', key: 'sb_publishable_9D5dBN0dAH9e2fUalGj_ow_fniRdevK' };
   var url = new URLSearchParams(location.search);
   var TEST_BELEGT = url.get('belegt');   // nur zum Testen: ?belegt=250 (voll → Warteliste)
-  var POSITION = 412;                    // shortcut: Warteliste-Position kommt später vom Server
+  var POSITION = 0;                      // Platz auf der Warteliste, kommt von warteliste_eintragen
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s) { return document.querySelector(s); };
   var fmt = function (n) { return n.toLocaleString('de-CH'); };
@@ -383,11 +386,11 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
     var grenze = s.grenze || 250, belegt = Math.min(grenze, s.belegt || 0);
     if (TEST_BELEGT) { belegt = Math.min(grenze, +TEST_BELEGT); s.voll = belegt >= grenze; }
     var frei = grenze - belegt;
-    voll = !!s.voll;
+    voll = !!s.voll || belegt >= grenze;   // angezeigt voll = Warteliste
     ticket.classList.toggle('is-full', voll);
     if (voll) {
       $('#heroTitle').innerHTML = 'Alle <span class="accent">' + grenze + '</span> Plätze sind weg.';
-      $('#heroLead').textContent = 'Wer nicht aktiv ist, verliert seinen Platz. Der Nächste rückt nach.';
+      $('#heroLead').textContent = 'Kein Platz mehr verfügbar. Trag dich in die Warteliste ein: Wer nicht aktiv ist, verliert seinen Platz, und der Nächste rückt nach.';
       $('#navPill').textContent = 'Warteliste';
       $('#betaBtn').textContent = 'Auf die Warteliste';
       if (!ticket.classList.contains('is-done')) { num.classList.add('is-empty'); num.innerHTML = '<small class="pre">#</small>???'; }
@@ -475,26 +478,33 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
   var nav = $('#nav');
   addEventListener('scroll', function () { nav.classList.toggle('is-scrolled', scrollY > 4); }, { passive: true });
 
-  // Warteliste (nur wenn voll; Demo: kein Server)
-  var form = $('#form');
+  // Warteliste (nur wenn voll): Eintrag in der App-Datenbank, Position kommt vom Server
+  var form = $('#form'), hinweis = $('#wlHinweis'), knopf = $('#wlKnopf'), sendet = false;
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!voll || form.website.value) return;  // Honeypot: Bots füllen das versteckte Feld
+    if (!voll || sendet || form.website.value) return;  // Honeypot: Bots füllen das versteckte Feld
     var mail = $('#mail');
     mail.required = true;
     if (!mail.checkValidity()) { mail.focus(); mail.reportValidity(); return; }
-    // shortcut: bis Maël die Warteliste-Tabelle baut, geht die Anmeldung als Mail an uns (keine erfundene Position)
-    var ig = $('#insta').value.trim();
-    location.href = 'mailto:sidequesterapp@gmail.com?subject=' + encodeURIComponent('Warteliste') +
-      '&body=' + encodeURIComponent('Bitte setzt mich auf die Warteliste.\n\nMail: ' + mail.value + (ig ? '\nInstagram: ' + ig : ''));
-    return;
-    ticket.classList.add('is-done');
-    document.body.classList.add('is-done-page');
-    var cat = ticket.querySelector('.cat'); if (cat) cat.dataset.mood = 'happy';
-    num.classList.remove('is-empty');
-    num.innerHTML = '<small class="pre">#</small><span class="n">0</span>';
-    zaehlen(num.querySelector('.n'), POSITION);
-    $('#share').focus({ preventScroll: true });
+    sendet = true; knopf.disabled = true; knopf.textContent = 'Moment…'; hinweis.textContent = '';
+    api('/rest/v1/rpc/warteliste_eintragen', { method: 'POST', body: JSON.stringify({ p_email: mail.value, p_insta: $('#insta').value.trim() || null }) })
+      .then(function (r) {
+        POSITION = r.position;
+        ticket.classList.add('is-done');
+        document.body.classList.add('is-done-page');
+        var cat = ticket.querySelector('.cat'); if (cat) cat.dataset.mood = 'happy';
+        num.classList.remove('is-empty');
+        num.innerHTML = '<small class="pre">#</small><span class="n">0</span>';
+        zaehlen(num.querySelector('.n'), POSITION);
+        $('#share').focus({ preventScroll: true });
+      })
+      .catch(function (r) {
+        // Der Server schickt ganze deutsche Sätze; alles andere = allgemeiner Satz
+        var weiter = function (t) { hinweis.textContent = t || 'Das hat gerade nicht geklappt. Versuch es gleich nochmal.'; };
+        if (r && r.json) r.json().then(function (j) { weiter(j && /^[A-ZÄÖÜ][^_{}]*[.!]$/.test(j.message || '') ? j.message : null); }, function () { weiter(); });
+        else weiter();
+      })
+      .then(function () { sendet = false; knopf.disabled = false; knopf.textContent = 'In Warteliste eintragen'; });
   });
   $('#share').addEventListener('click', function () {
     var data = { title: 'Sidequester', text: 'Ich bin #' + POSITION + ' auf der Warteliste.', url: location.origin + location.pathname };
