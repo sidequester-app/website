@@ -6,7 +6,7 @@
 <title>Sidequester – Closed Beta</title>
 <meta name="description" content="Echte Abenteuer statt Scrollen. Hol dir einen Platz in der Closed Beta.">
 <meta property="og:title" content="Sidequester – Closed Beta">
-<meta property="og:description" content="Echte Abenteuer statt Scrollen. 250 Plätze.">
+<meta property="og:description" content="Echte Abenteuer statt Scrollen. 350 Plätze.">
 <meta property="og:image" content="https://sidequester.ch/seite/img/quests/sonnenaufgang.jpg"><!-- shortcut: eigenes OG-Bild 1200×630 fehlt noch -->
 <meta property="og:url" content="https://sidequester.ch/">
 <link rel="icon" href="/favicon.ico">
@@ -154,7 +154,7 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
 .paddle:active { transform: scale(.92); }
 @media (hover: none) { .paddles { display: none; } }
 
-/* Closed Beta: 250 Punkte (live) */
+/* Closed Beta: ein Punkt pro Platz (live) */
 .full-count { font: var(--font-hero); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; margin-top: var(--space-12); }
 .full-count span { color: var(--color-text-muted); }
 .dots { max-width: 520px; margin: clamp(28px, 4vw, 40px) auto 0; display: grid; grid-template-columns: repeat(25, 1fr); gap: clamp(4px, .9vw, 9px); }
@@ -289,11 +289,11 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
     </div>
   </section>
 
-  <!-- 3 · Closed Beta: 250 Plätze (live) -->
+  <!-- 3 · Closed Beta: 350 Plätze (live) -->
   <section class="beta center">
     <div class="wrap">
       <div class="eyebrow reveal">Closed Beta</div>
-      <div class="full-count reveal" id="count">–<span>/250</span></div>
+      <div class="full-count reveal" id="count">–<span>/350</span></div>
       <div class="dots" id="dots" role="img"></div>
       <a class="btn btn--inline" href="#ticket" data-to-ticket id="betaBtn">Platz holen</a>
     </div>
@@ -349,7 +349,7 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
      anon-Schlüssel der App: er darf nur, was Gäste dürfen (beta_platz, öffentliche Quests). */
   var SB = { url: 'https://nfjnylvwsudukokfutex.supabase.co', key: 'sb_publishable_9D5dBN0dAH9e2fUalGj_ow_fniRdevK' };
   var url = new URLSearchParams(location.search);
-  var TEST_BELEGT = url.get('belegt');   // nur zum Testen: ?belegt=250 (voll → Warteliste)
+  var TEST_BELEGT = url.get('belegt');   // nur zum Testen: ?belegt=350 (voll → Warteliste)
   var POSITION = 0;                      // Platz auf der Warteliste, kommt von warteliste_eintragen
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s) { return document.querySelector(s); };
@@ -375,15 +375,20 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
     })(t0);
   }
 
-  // 250 Punkte einmal bauen, dann nur Klassen tauschen
-  var dots = $('#dots'), dh = '';
-  for (var i = 0; i < 250; i++) dh += '<span class="dot is-free" style="--i:' + i + '"></span>';
-  dots.innerHTML = dh;
+  // Ein Punkt pro Platz: neu bauen nur, wenn sich die Grenze ändert, sonst nur Klassen tauschen
+  var dots = $('#dots');
+  function punkteBauen(n) {
+    if (dots.children.length === n) return;
+    var dh = '';
+    for (var i = 0; i < n; i++) dh += '<span class="dot is-free" style="--i:' + i + '"></span>';
+    dots.innerHTML = dh;
+  }
+  punkteBauen(350);
 
   // Beta-Stand: live, alle 20 s und beim Zurückkehren in den Tab
   var ticket = $('#ticket'), num = $('#num'), voll = false;
   function zeigen(s) {
-    var grenze = s.grenze || 250, belegt = Math.min(grenze, s.belegt || 0);
+    var grenze = s.grenze || 350, belegt = Math.min(grenze, s.belegt || 0);
     if (TEST_BELEGT) { belegt = Math.min(grenze, +TEST_BELEGT); s.voll = belegt >= grenze; }
     var frei = grenze - belegt;
     voll = !!s.voll || belegt >= grenze;   // angezeigt voll = Warteliste
@@ -401,11 +406,12 @@ section { padding: clamp(64px, 8vw, 104px) 0; }
     }
     zaehlen($('#count').firstChild.nodeType === 3 ? wrapCount() : $('#count .n'), belegt);
     $('#count span:last-child').textContent = '/' + grenze;
+    punkteBauen(grenze);
     dots.querySelectorAll('.dot').forEach(function (d, k) { d.classList.toggle('is-free', k >= belegt); });
     dots.setAttribute('aria-label', belegt + ' von ' + grenze + ' Plätzen belegt');
     zaehlen($('#sBeta'), belegt);
   }
-  function wrapCount() { $('#count').innerHTML = '<span class="n" style="color:inherit">0</span><span>/250</span>'; return $('#count .n'); }
+  function wrapCount() { $('#count').innerHTML = '<span class="n" style="color:inherit">0</span><span>/350</span>'; return $('#count .n'); }
   function laden() {
     api('/rest/v1/rpc/beta_platz', { method: 'POST', body: '{}' })
       .then(function (s) { if (s && s.aktiv !== false) zeigen(s); })
